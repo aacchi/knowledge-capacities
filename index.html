@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Cajas de Conocimiento</title>
+<style>
+:root{--g:#1A5C38;--g2:#2E7D52;--gl:#E8F5E9;--am:#F57F17;--aml:#FFF8E1;--bl:#1565C0;--bll:#E3F2FD;--pk:#C2185B;--pkl:#FCE4EC;--gr:#F5F5F5;--grm:#9E9E9E;--tx:#212121;--txm:#666;--r:12px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#ECEEE9;color:var(--tx);min-height:100vh}
+.screen{display:none;min-height:100vh;flex-direction:column}
+.screen.active{display:flex}
+.hdr{background:var(--g);color:#fff;padding:18px 20px 14px;text-align:center}
+.hdr h1{font-size:18px;font-weight:700}
+.hdr p{font-size:13px;opacity:.8;margin-top:3px}
+.body{flex:1;padding:20px;display:flex;flex-direction:column;gap:16px;overflow-y:auto}
+.fg{display:flex;flex-direction:column;gap:6px}
+.fg label{font-size:11px;font-weight:700;color:var(--txm);text-transform:uppercase;letter-spacing:.6px}
+.fg input{border:1.5px solid #DDD;border-radius:8px;padding:12px 14px;font-size:16px;background:#fff;color:var(--tx);outline:none;transition:border-color .2s}
+.fg input:focus{border-color:var(--g)}
+.grow{display:flex;gap:10px}
+.gpill{flex:1;padding:13px 8px;border:2px solid #DDD;border-radius:10px;text-align:center;cursor:pointer;transition:all .15s;background:#fff;font-size:15px;font-weight:600;color:var(--txm);user-select:none}
+.gpill.selM{border-color:var(--bl);background:var(--bll);color:var(--bl)}
+.gpill.selF{border-color:var(--pk);background:var(--pkl);color:var(--pk)}
+.trow{display:flex;align-items:center;gap:8px}
+.tnum{width:28px;height:28px;border-radius:50%;background:var(--g);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.trow input{flex:1;border:1.5px solid #DDD;border-radius:8px;padding:10px 12px;font-size:15px;background:#fff;outline:none}
+.trow input:focus{border-color:var(--g)}
+.btn{padding:15px;border-radius:10px;border:none;font-size:16px;font-weight:700;cursor:pointer;transition:all .15s;width:100%}
+.btn:active{transform:scale(.97)}
+.btn-g{background:var(--g);color:#fff}
+.btn-o{background:#fff;color:var(--g);border:2px solid var(--g)}
+.btn-a{background:var(--am);color:#fff}
+.btn-r{background:#C62828;color:#fff}
+.divider{height:1px;background:#DDD}
+.sec-lbl{font-size:11px;font-weight:700;color:var(--txm);text-transform:uppercase;letter-spacing:.6px}
+.infobox{background:var(--aml);border-left:4px solid var(--am);border-radius:8px;padding:12px 14px;font-size:13px;color:#555;line-height:1.5}
+.lock{background:var(--aml);border:1.5px solid var(--am);border-radius:8px;padding:10px 14px;font-size:13px;color:#7B5800;display:flex;align-items:center;gap:8px}
+/* progress */
+.pbwrap{background:var(--gl);padding:10px 20px;display:flex;align-items:center;gap:10px}
+.pb{flex:1;height:5px;background:#CCC;border-radius:3px;overflow:hidden}
+.pbf{height:100%;background:var(--g);border-radius:3px;transition:width .3s}
+.ptxt{font-size:12px;color:var(--txm);font-weight:600;white-space:nowrap}
+/* card */
+.card{background:#fff;border-radius:var(--r);overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.card-hd{background:var(--g);color:#fff;padding:12px 16px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:10px}
+.card-hd .n{width:24px;height:24px;background:rgba(255,255,255,.25);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0}
+.card-bd{padding:20px 16px;display:flex;flex-direction:column;gap:28px}
+/* CLEAN SLIDER — no numbers during survey */
+.sl-block{display:flex;flex-direction:column;gap:10px}
+.sl-q{font-size:13px;font-weight:600;color:var(--txm);text-transform:uppercase;letter-spacing:.5px}
+.sl-q.b{color:#6D4C41}.sl-q.a{color:var(--g2)}
+.sl-wrap{position:relative;padding:14px 0 6px}
+.sl-track{width:100%;height:8px;border-radius:4px;background:linear-gradient(to right,#FFCCBC,#A5D6A7)}
+input[type=range]{position:absolute;left:0;top:5px;width:100%;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer;height:26px;margin:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:50%;background:#fff;border:3px solid var(--g);box-shadow:0 2px 8px rgba(0,0,0,.22);cursor:grab;transition:transform .1s}
+input[type=range].slb::-webkit-slider-thumb{border-color:#6D4C41}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18);cursor:grabbing}
+input[type=range]::-moz-range-thumb{width:34px;height:34px;border-radius:50%;background:#fff;border:3px solid var(--g);box-shadow:0 2px 8px rgba(0,0,0,.22);cursor:grab}
+input[type=range].slb::-moz-range-thumb{border-color:#6D4C41}
+.sl-ends{display:flex;justify-content:space-between;margin-top:4px}
+.sl-ends span{font-size:12px;color:var(--grm);font-weight:500}
+/* results */
+.rc{background:#fff;border-radius:var(--r);overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.rc-hd{padding:10px 16px;font-size:13px;font-weight:700;color:#fff;background:var(--g)}
+.rc-bd{padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.rrow{display:flex;align-items:center;gap:10px}
+.rlbl{font-size:12px;color:var(--txm);width:56px;flex-shrink:0}
+.bwrap{flex:1;height:10px;background:#EEE;border-radius:5px;overflow:hidden}
+.bar{height:100%;border-radius:5px;transition:width .5s}
+.barB{background:#BCAAA4}.barA{background:#66BB6A}
+.rval{font-size:13px;font-weight:700;min-width:32px;text-align:right}
+.drow2{display:flex;align-items:center;justify-content:space-between;background:var(--gl);border-radius:8px;padding:9px 13px}
+.dlbl{font-size:12px;color:var(--txm)}
+.dval{font-size:20px;font-weight:800}
+.dp{color:var(--g)}.dn{color:#C62828}.dz{color:var(--grm)}
+.summary{background:var(--g);border-radius:var(--r);padding:18px 20px;color:#fff;display:flex;flex-direction:column;gap:6px}
+.summary h3{font-size:12px;opacity:.75;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.summary .big{font-size:44px;font-weight:800;line-height:1}
+.summary .sub{font-size:13px;opacity:.8}
+/* admin */
+.ag{display:flex;flex-direction:column;gap:10px}
+.as{background:var(--g);border-radius:var(--r);padding:16px 18px;color:#fff}
+.as .tit{font-size:16px;font-weight:700}
+.as .meta{font-size:12px;opacity:.75;margin-top:2px}
+.as .big{font-size:32px;font-weight:800;margin-top:8px}
+.agr{display:flex;gap:10px;margin-top:8px}
+.agpill{flex:1;background:rgba(255,255,255,.15);border-radius:8px;padding:8px;text-align:center}
+.agpill .v{font-size:18px;font-weight:800}
+.agpill .l{font-size:11px;opacity:.75}
+.dtbl{background:#fff;border-radius:var(--r);overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.drow{display:grid;padding:9px 12px;border-bottom:1px solid #F0F0F0;align-items:center;font-size:12px}
+.drow:last-child{border-bottom:none}
+.drow.hdr{background:#F5F5F5;font-size:11px;font-weight:700;color:var(--txm);text-transform:uppercase}
+.gdot{width:10px;height:10px;border-radius:50%;display:inline-block;flex-shrink:0}
+.dotM{background:var(--bl)}.dotF{background:var(--pk)}
+.empty{text-align:center;padding:40px 20px;color:var(--txm);font-size:15px}
+.empty-ic{font-size:48px;margin-bottom:12px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#323232;color:#fff;border-radius:20px;padding:10px 20px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:100;white-space:nowrap}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<!-- ═══ FACILITADOR ═══ -->
+<div id="s-fac" class="screen active">
+  <div class="hdr"><h1>🌱 Cajas de Conocimiento</h1><p>Configuración del taller — solo facilitador</p></div>
+  <div class="body">
+    <div class="lock">🔒 Esta pantalla la llena el facilitador. Los participantes no la ven.</div>
+    <div class="fg">
+      <label>Tema del taller</label>
+      <input type="text" id="f-tema" placeholder="Ej: Manejo integrado de cultivos">
+    </div>
+    <div class="divider"></div>
+    <div class="sec-lbl">Temas a evaluar (máx. 5)</div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="trow"><div class="tnum">1</div><input type="text" placeholder="Tema 1..." id="t1"></div>
+      <div class="trow"><div class="tnum">2</div><input type="text" placeholder="Tema 2..." id="t2"></div>
+      <div class="trow"><div class="tnum">3</div><input type="text" placeholder="Tema 3 (opcional)..." id="t3"></div>
+      <div class="trow"><div class="tnum">4</div><input type="text" placeholder="Tema 4 (opcional)..." id="t4"></div>
+      <div class="trow"><div class="tnum">5</div><input type="text" placeholder="Tema 5 (opcional)..." id="t5"></div>
+    </div>
+    <button class="btn btn-g" onclick="saveFac()">Guardar y pasar a participantes →</button>
+    <button class="btn btn-o" onclick="goAdm()">Ver resultados guardados</button>
+  </div>
+</div>
+
+<!-- ═══ PARTICIPANTE ═══ -->
+<div id="s-par" class="screen">
+  <div class="hdr"><h1 id="par-title">Evaluación</h1><p>Completa tus datos para comenzar</p></div>
+  <div class="body">
+    <div class="fg">
+      <label>Fecha de hoy</label>
+      <input type="date" id="p-fecha">
+    </div>
+    <div class="fg">
+      <label>Tu código (iniciales o número favorito)</label>
+      <input type="text" id="p-cod" placeholder="Ej: MR  o  42" maxlength="6" style="text-transform:uppercase">
+    </div>
+    <div class="fg">
+      <label>Tu edad</label>
+      <input type="number" id="p-edad" placeholder="Ej: 34" min="10" max="99">
+    </div>
+    <div class="fg">
+      <label>Soy</label>
+      <div class="grow">
+        <div class="gpill" id="pill-M" onclick="selG('M')">♂ Hombre</div>
+        <div class="gpill" id="pill-F" onclick="selG('F')">♀ Mujer</div>
+      </div>
+    </div>
+    <button class="btn btn-g" onclick="startSurvey()">Comenzar evaluación →</button>
+    <button class="btn btn-o" style="font-size:13px;padding:10px" onclick="showS('s-fac')">← Volver a configuración</button>
+  </div>
+</div>
+
+<!-- ═══ EVALUACIÓN ═══ -->
+<div id="s-sur" class="screen">
+  <div class="hdr"><h1 id="sur-title">Evaluación</h1><p>Mueve el cursor hasta donde sientes que estás</p></div>
+  <div class="pbwrap"><div class="pb"><div class="pbf" id="pbf" style="width:0%"></div></div><div class="ptxt" id="ptxt">0/0</div></div>
+  <div class="body" id="sur-body"></div>
+  <div style="padding:0 20px 24px"><button class="btn btn-g" onclick="finish()">Terminar →</button></div>
+</div>
+
+<!-- ═══ RESULTADOS ═══ -->
+<div id="s-res" class="screen">
+  <div class="hdr"><h1>Tus resultados</h1><p id="res-sub">—</p></div>
+  <div class="body" id="res-body"></div>
+  <div style="padding:0 20px 24px;display:flex;gap:10px">
+    <button class="btn btn-o" style="flex:1" onclick="nextPax()">Siguiente participante</button>
+    <button class="btn btn-g" style="flex:1" onclick="goAdm()">Ver todos →</button>
+  </div>
+</div>
+
+<!-- ═══ ADMIN ═══ -->
+<div id="s-adm" class="screen">
+  <div class="hdr"><h1>Resultados del taller</h1><p id="adm-sub">Todos los participantes</p></div>
+  <div class="body" id="adm-body"></div>
+  <div style="padding:0 20px 24px;display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn btn-o" style="flex:1" onclick="showS('s-par')">← Volver</button>
+    <button class="btn btn-a" style="flex:1" onclick="exportCSV()">Exportar CSV</button>
+    <button class="btn btn-r" style="flex:1;font-size:13px;padding:10px" onclick="clearAll()">Borrar datos</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let cfg={tema:'',topics:[]};
+let cur={fecha:'',codigo:'',edad:'',genero:'',values:{}};
+const RK='cajas3_recs', CK='cajas3_cfg';
+
+function getRecs(){try{return JSON.parse(localStorage.getItem(RK)||'[]');}catch(e){return[];}}
+function saveRec(r){const a=getRecs();a.push(r);localStorage.setItem(RK,JSON.stringify(a));}
+
+function showS(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function goAdm(){renderAdmin();showS('s-adm');}
+
+// ── LOAD SAVED CONFIG ─────────────────────────────────────────────────────────
+(function(){
+  try{
+    const c=JSON.parse(localStorage.getItem(CK)||'null');
+    if(c&&c.tema){
+      cfg=c;
+      document.getElementById('f-tema').value=cfg.tema;
+      cfg.topics.forEach((t,i)=>{const el=document.getElementById('t'+(i+1));if(el)el.value=t;});
+    }
+  }catch(e){}
+  document.getElementById('p-fecha').value=new Date().toISOString().split('T')[0];
+})();
+
+// ── FACILITATOR ───────────────────────────────────────────────────────────────
+function saveFac(){
+  const tema=document.getElementById('f-tema').value.trim();
+  if(!tema){toast('Ingresa el tema del taller');return;}
+  const topics=[1,2,3,4,5].map(i=>document.getElementById('t'+i).value.trim()).filter(v=>v);
+  if(!topics.length){toast('Ingresa al menos un tema');return;}
+  cfg={tema,topics};
+  localStorage.setItem(CK,JSON.stringify(cfg));
+  document.getElementById('par-title').textContent=tema;
+  resetParForm();
+  showS('s-par');
+}
+
+function resetParForm(){
+  cur.genero='';
+  document.getElementById('p-cod').value='';
+  document.getElementById('p-fecha').value=new Date().toISOString().split('T')[0];
+  document.getElementById('pill-M').className='gpill';
+  document.getElementById('pill-F').className='gpill';
+}
+
+// ── PARTICIPANT ───────────────────────────────────────────────────────────────
+function selG(g){
+  cur.genero=g;
+  document.getElementById('pill-M').className='gpill'+(g==='M'?' selM':'');
+  document.getElementById('pill-F').className='gpill'+(g==='F'?' selF':'');
+}
+
+function startSurvey(){
+  if(!cfg.topics.length){toast('El facilitador no ha configurado el taller');return;}
+  cur.fecha=document.getElementById('p-fecha').value;
+  cur.codigo=document.getElementById('p-cod').value.trim().toUpperCase();
+  cur.edad=document.getElementById('p-edad').value.trim();
+  if(!cur.fecha){toast('Ingresa la fecha');return;}
+  if(!cur.codigo){toast('Ingresa tu código');return;}
+  if(!cur.edad){toast('Ingresa tu edad');return;}
+  if(!cur.genero){toast('Selecciona Hombre o Mujer');return;}
+  cur.values={};
+  cfg.topics.forEach((_,i)=>{cur.values['t'+(i+1)]={before:50,after:50,bt:false,at:false};});
+  buildSurvey();
+  showS('s-sur');
+}
+
+// ── SURVEY — CLEAN SLIDERS (no numbers) ───────────────────────────────────────
+function buildSurvey(){
+  document.getElementById('sur-title').textContent=cfg.tema;
+  const body=document.getElementById('sur-body');
+  body.innerHTML='';
+  updProg();
+  cfg.topics.forEach((topic,i)=>{
+    const k='t'+(i+1);
+    const card=document.createElement('div');
+    card.className='card';
+    card.innerHTML=`
+      <div class="card-hd"><div class="n">${i+1}</div><span>${topic}</span></div>
+      <div class="card-bd">
+        <div class="sl-block">
+          <div class="sl-q b">¿Cuánto sabías antes de hoy?</div>
+          <div class="sl-wrap">
+            <div class="sl-track"></div>
+            <input type="range" min="0" max="100" value="50" class="slb" id="slB-${k}"
+              oninput="onSl('${k}','b',this.value)">
+          </div>
+          <div class="sl-ends"><span>Nada</span><span>Mucho</span></div>
+        </div>
+        <div class="sl-block">
+          <div class="sl-q a">¿Cuánto sabes ahora?</div>
+          <div class="sl-wrap">
+            <div class="sl-track"></div>
+            <input type="range" min="0" max="100" value="50" id="slA-${k}"
+              oninput="onSl('${k}','a',this.value)">
+          </div>
+          <div class="sl-ends"><span>Nada</span><span>Mucho</span></div>
+        </div>
+      </div>
+    `;
+    body.appendChild(card);
+  });
+}
+
+function onSl(k,type,val){
+  cur.values[k][type==='b'?'before':'after']=parseInt(val);
+  cur.values[k][type==='b'?'bt':'at']=true;
+  updProg();
+}
+
+function updProg(){
+  const n=cfg.topics.length;
+  const done=cfg.topics.filter((_,i)=>{const v=cur.values['t'+(i+1)];return v&&v.bt&&v.at;}).length;
+  document.getElementById('pbf').style.width=(done/n*100)+'%';
+  document.getElementById('ptxt').textContent=done+'/'+n;
+}
+
+// ── FINISH ────────────────────────────────────────────────────────────────────
+function finish(){
+  const rec={id:Date.now(),tema:cfg.tema,fecha:cur.fecha,codigo:cur.codigo,edad:cur.edad,genero:cur.genero,
+    topics:[...cfg.topics],values:JSON.parse(JSON.stringify(cur.values))};
+  saveRec(rec);
+  renderResults(rec);
+  showS('s-res');
+}
+
+// ── RESULTS ───────────────────────────────────────────────────────────────────
+function renderResults(rec){
+  document.getElementById('res-sub').textContent=rec.fecha+' · '+rec.codigo+' · '+rec.edad+' años · '+(rec.genero==='M'?'♂ Hombre':'♀ Mujer');
+  const body=document.getElementById('res-body');
+  body.innerHTML='';
+  let tot=0;
+  rec.topics.forEach((topic,i)=>{
+    const k='t'+(i+1),b=rec.values[k].before,a=rec.values[k].after,d=a-b;
+    tot+=d;
+    const dc=d>0?'dp':d<0?'dn':'dz';
+    const card=document.createElement('div');
+    card.className='rc';
+    card.innerHTML=`
+      <div class="rc-hd">${i+1}. ${topic}</div>
+      <div class="rc-bd">
+        <div class="rrow"><div class="rlbl" style="color:#6D4C41">Antes</div><div class="bwrap"><div class="bar barB" style="width:${b}%"></div></div><div class="rval">${b}</div></div>
+        <div class="rrow"><div class="rlbl" style="color:var(--g2)">Ahora</div><div class="bwrap"><div class="bar barA" style="width:${a}%"></div></div><div class="rval">${a}</div></div>
+        <div class="drow2"><div class="dlbl">Cambio</div><div class="dval ${dc}">${d>0?'+':''}${d}</div></div>
+      </div>`;
+    body.appendChild(card);
+  });
+  const avg=Math.round(tot/rec.topics.length);
+  const sum=document.createElement('div');
+  sum.className='summary';
+  sum.innerHTML=`<h3>Cambio promedio</h3><div class="big">${avg>0?'+':''}${avg}</div><div class="sub">puntos en escala 0–100</div>`;
+  body.appendChild(sum);
+  if(avg<-5){
+    const note=document.createElement('div');
+    note.className='infobox';
+    note.innerHTML='<strong>Sobre el cambio negativo:</strong> No indica pérdida de conocimiento. Reconocer lo mucho que queda por aprender es señal de aprendizaje real.';
+    body.appendChild(note);
+  }
+}
+
+function nextPax(){
+  cur.genero='';
+  document.getElementById('p-cod').value='';
+  document.getElementById('p-edad').value='';
+  document.getElementById('p-fecha').value=new Date().toISOString().split('T')[0];
+  document.getElementById('pill-M').className='gpill';
+  document.getElementById('pill-F').className='gpill';
+  showS('s-par');
+}
+
+// ── ADMIN ─────────────────────────────────────────────────────────────────────
+function renderAdmin(){
+  const recs=getRecs(),body=document.getElementById('adm-body');
+  body.innerHTML='';
+  if(!recs.length){body.innerHTML='<div class="empty"><div class="empty-ic">📭</div><p>No hay evaluaciones aún.</p></div>';return;}
+  document.getElementById('adm-sub').textContent=recs.length+' evaluaciones guardadas';
+  const groups={};
+  recs.forEach(r=>{const k=r.tema+'||'+r.fecha;if(!groups[k])groups[k]=[];groups[k].push(r);});
+  Object.entries(groups).reverse().forEach(([gk,grecs])=>{
+    const [tema,fecha]=gk.split('||');
+    const nM=grecs.filter(r=>r.genero==='M').length,nF=grecs.filter(r=>r.genero==='F').length;
+    const tmap={};
+    grecs.forEach(r=>r.topics.forEach((t,i)=>{if(!tmap[t])tmap[t]={b:[],a:[]};const k='t'+(i+1);tmap[t].b.push(r.values[k].before);tmap[t].a.push(r.values[k].after);}));
+    const allD=Object.values(tmap).flatMap(v=>v.a.map((a,i)=>a-v.b[i]));
+    const avg=allD.length?Math.round(allD.reduce((a,b)=>a+b,0)/allD.length):0;
+    const dM=grecs.filter(r=>r.genero==='M').flatMap(r=>r.topics.map((_,i)=>{const k='t'+(i+1);return r.values[k].after-r.values[k].before;}));
+    const dF=grecs.filter(r=>r.genero==='F').flatMap(r=>r.topics.map((_,i)=>{const k='t'+(i+1);return r.values[k].after-r.values[k].before;}));
+    const avgM=dM.length?Math.round(dM.reduce((a,b)=>a+b,0)/dM.length):null;
+    const avgF=dF.length?Math.round(dF.reduce((a,b)=>a+b,0)/dF.length):null;
+    const wrap=document.createElement('div');wrap.className='ag';
+    const sc=document.createElement('div');sc.className='as';
+    sc.innerHTML=`<div class="tit">${tema}</div><div class="meta">${fecha} · ${grecs.length} participantes · ${nF} mujeres · ${nM} hombres</div><div class="big">${avg>0?'+':''}${avg} pts promedio</div>${(avgM!==null||avgF!==null)?`<div class="agr">${avgF!==null?`<div class="agpill"><div class="v">${avgF>0?'+':''}${avgF}</div><div class="l">♀ Mujeres</div></div>`:''} ${avgM!==null?`<div class="agpill"><div class="v">${avgM>0?'+':''}${avgM}</div><div class="l">♂ Hombres</div></div>`:''}</div>`:''}`;
+    wrap.appendChild(sc);
+    // topic table
+    const tw=document.createElement('div');
+    tw.innerHTML='<div style="font-size:11px;font-weight:700;color:var(--txm);text-transform:uppercase;letter-spacing:.5px;padding:0 2px 4px">Por tema</div>';
+    const tbl=document.createElement('div');tbl.className='dtbl';
+    tbl.innerHTML=`<div class="drow hdr" style="grid-template-columns:1fr 44px 44px 54px"><span>Tema</span><span>Antes</span><span>Ahora</span><span>Δ</span></div>`;
+    Object.entries(tmap).forEach(([topic,v],idx)=>{
+      const avgB=Math.round(v.b.reduce((a,b)=>a+b,0)/v.b.length),avgA=Math.round(v.a.reduce((a,b)=>a+b,0)/v.a.length),d=avgA-avgB;
+      const row=document.createElement('div');row.className='drow';
+      row.style.cssText=`grid-template-columns:1fr 44px 44px 54px;${idx%2?'':'background:#FAFAFA'}`;
+      row.innerHTML=`<span>${topic}</span><span style="color:#6D4C41;font-weight:600">${avgB}</span><span style="color:var(--g2);font-weight:600">${avgA}</span><span style="font-weight:800;color:${d>0?'var(--g)':d<0?'#C62828':'var(--grm)'}">${d>0?'+':''}${d}</span>`;
+      tbl.appendChild(row);});
+    tw.appendChild(tbl);wrap.appendChild(tw);
+    // individual table
+    const iw=document.createElement('div');
+    iw.innerHTML='<div style="font-size:11px;font-weight:700;color:var(--txm);text-transform:uppercase;letter-spacing:.5px;padding:0 2px 4px">Individuos</div>';
+    const itbl=document.createElement('div');itbl.className='dtbl';
+    itbl.innerHTML=`<div class="drow hdr" style="grid-template-columns:14px 1fr 36px 44px 44px 54px"><span></span><span>Código</span><span>Edad</span><span>Antes</span><span>Ahora</span><span>Δ</span></div>`;
+    grecs.forEach((r,idx)=>{
+      const avgB2=Math.round(r.topics.reduce((s,_,i)=>s+r.values['t'+(i+1)].before,0)/r.topics.length);
+      const avgA2=Math.round(r.topics.reduce((s,_,i)=>s+r.values['t'+(i+1)].after,0)/r.topics.length);
+      const d2=avgA2-avgB2;
+      const row=document.createElement('div');row.className='drow';
+      row.style.cssText=`grid-template-columns:14px 1fr 36px 44px 44px 54px;${idx%2?'':'background:#FAFAFA'}`;
+      row.innerHTML=`<span class="gdot ${r.genero==='M'?'dotM':'dotF'}"></span><span>${r.codigo}</span><span style="color:var(--txm)">${r.edad||'—'}</span><span style="color:#6D4C41;font-weight:600">${avgB2}</span><span style="color:var(--g2);font-weight:600">${avgA2}</span><span style="font-weight:800;color:${d2>0?'var(--g)':d2<0?'#C62828':'var(--grm)'}">${d2>0?'+':''}${d2}</span>`;
+      itbl.appendChild(row);});
+    iw.appendChild(itbl);wrap.appendChild(iw);
+    body.appendChild(wrap);
+    body.appendChild(Object.assign(document.createElement('div'),{style:'height:8px'}));
+  });
+}
+
+// ── EXPORT ────────────────────────────────────────────────────────────────────
+function exportCSV(){
+  const recs=getRecs();if(!recs.length){toast('No hay datos');return;}
+  const max=Math.max(...recs.map(r=>r.topics.length));
+  let hdr='fecha,tema,codigo,edad,genero';
+  for(let i=1;i<=max;i++)hdr+=`,tema${i},antes${i},ahora${i},delta${i}`;
+  hdr+=',delta_promedio\n';
+  const rows=recs.map(r=>{
+    let row=`${r.fecha},"${r.tema}",${r.codigo},${r.edad||''},${r.genero}`;let tot=0;
+    for(let i=1;i<=max;i++){const k='t'+i;if(r.values[k]){const d=r.values[k].after-r.values[k].before;tot+=d;row+=`,"${r.topics[i-1]||''}",${r.values[k].before},${r.values[k].after},${d}`;}else row+=`,,,,`;}
+    row+=`,${Math.round(tot/r.topics.length)}`;return row;}).join('\n');
+  const blob=new Blob([hdr+rows],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');
+  a.href=url;a.download='cajas_'+new Date().toISOString().split('T')[0]+'.csv';a.click();
+  URL.revokeObjectURL(url);toast('CSV exportado ✓');
+}
+
+function clearAll(){if(confirm('¿Borrar todas las evaluaciones?')){localStorage.removeItem(RK);renderAdmin();toast('Datos borrados');}}
+
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2500);}
+</script>
+</body>
+</html>
